@@ -79,7 +79,8 @@ class AiAssistantBulkDashboard extends Base {
     return {
       kind,
       nodeId: picked.trim() || null,
-      includeDescendants: this.querySelector("#ai-desc").checked,      documentType: type.trim() || null,
+      includeDescendants: this.querySelector("#ai-desc").checked,
+      documentType: type.trim() || null,
       culture: this.querySelector("#ai-culture")?.value.trim() || null,
       overwrite: this.querySelector("#ai-overwrite")?.checked ?? false,
       confirm,

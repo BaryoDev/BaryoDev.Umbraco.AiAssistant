@@ -164,9 +164,11 @@ class AiAssistantSettingsDashboard extends Base {
     }
     const u = s?.usage;
     const money = (n) => (n == null ? "unknown" : `${n.toFixed(2)} USD`);
-    this.innerHTML = `
-      <link rel="stylesheet" href="${BASE}/dashboard.css${V}">
-      <div class="ai-wrap">
+    // Keep the stylesheet across renders so the page does not flash unstyled
+    if (!this.querySelector(":scope > link")) {
+      this.innerHTML = `<link rel="stylesheet" href="${BASE}/dashboard.css${V}"><div class="ai-wrap"></div>`;
+    }
+    this.querySelector(":scope > .ai-wrap").innerHTML = `
         <div class="ai-head">${LOGO}<h1 class="ai-title">AI Assistant</h1></div>
         ${this.#error ? `<div class="ai-msg ai-msg--danger" role="alert">${esc(this.#error)}</div>` : ""}
         ${this.#message ? `<div class="ai-msg ai-msg--positive" role="status">${esc(this.#message)}</div>` : ""}
@@ -221,7 +223,7 @@ class AiAssistantSettingsDashboard extends Base {
             <uui-button look="secondary" id="ai-rules-restore" label="Restore default" ${this.#busy || s?.rulesSource !== "dashboard" ? "disabled" : ""}>Restore default</uui-button>
           </div>
         </uui-box>
-      </div>`;
+      `;
     this.querySelector("#ai-test").onclick = () => this.#test();
     this.querySelector("#ai-save").onclick = () => this.#save();
     this.querySelector("#ai-remove").onclick = () => this.#remove();
