@@ -43,21 +43,3 @@ export async function call(host, path, method = "GET", body = undefined) {
   return (response.headers.get("content-type") ?? "").includes("json") ? response.json() : null;
 }
 
-export const STYLE = `
-  <style>
-    .ai-wrap { padding: var(--uui-size-layout-1, 20px); display: grid; gap: 16px; max-width: 960px; }
-    .ai-box { background: var(--uui-color-surface, #fff); border: 1px solid var(--uui-color-border, #d8d7d9); border-radius: 3px; padding: 16px; display: grid; gap: 10px; }
-    .ai-box h3 { margin: 0; }
-    .ai-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .ai-row label { min-width: 150px; }
-    .ai-row input, .ai-row select, .ai-row textarea { flex: 1; min-width: 220px; padding: 6px; font: inherit; }
-    .ai-note { color: var(--uui-color-text-alt, #68676b); font-size: 13px; }
-    .ai-msg { padding: 8px 12px; background: #eef3ff; border: 1px solid #b9c8f0; border-radius: 3px; }
-    .ai-warn { padding: 8px 12px; background: #fff3cd; border: 1px solid #e0c36a; border-radius: 3px; }
-    .ai-err { padding: 8px 12px; background: #fde8e8; border: 1px solid #e0a0a0; border-radius: 3px; }
-    button.ai-btn { padding: 6px 14px; border: 1px solid #888; border-radius: 3px; background: #f4f4f4; cursor: pointer; font: inherit; }
-    button.ai-btn.primary { background: #1b264f; color: #fff; border-color: #1b264f; }
-    button.ai-btn:disabled { opacity: .5; cursor: default; }
-    table.ai-table { border-collapse: collapse; width: 100%; }
-    table.ai-table th, table.ai-table td { text-align: left; padding: 6px; border-bottom: 1px solid #ddd; vertical-align: top; }
-  </style>`;

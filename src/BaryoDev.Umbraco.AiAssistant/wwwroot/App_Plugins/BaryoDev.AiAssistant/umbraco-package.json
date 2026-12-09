@@ -9,7 +9,7 @@
       "kind": "default",
       "alias": "BaryoDev.AiAssistant.PolishAction",
       "name": "Polish with Claude",
-      "api": "/App_Plugins/BaryoDev.AiAssistant/polish-action.js",
+      "api": "/App_Plugins/BaryoDev.AiAssistant/polish-action.js?v=0.1.1",
       "forPropertyEditorUis": [
         "Umb.PropertyEditorUi.TextBox",
         "Umb.PropertyEditorUi.TextArea",
@@ -25,7 +25,7 @@
       "kind": "default",
       "alias": "BaryoDev.AiAssistant.SeoAction",
       "name": "SEO text with Claude",
-      "api": "/App_Plugins/BaryoDev.AiAssistant/seo-action.js",
+      "api": "/App_Plugins/BaryoDev.AiAssistant/seo-action.js?v=0.1.1",
       "forPropertyEditorUis": [
         "Umb.PropertyEditorUi.TextBox",
         "Umb.PropertyEditorUi.TextArea"
@@ -40,7 +40,7 @@
       "kind": "default",
       "alias": "BaryoDev.AiAssistant.AltTextAction",
       "name": "Alt text with Claude",
-      "api": "/App_Plugins/BaryoDev.AiAssistant/alt-action.js",
+      "api": "/App_Plugins/BaryoDev.AiAssistant/alt-action.js?v=0.1.1",
       "forPropertyEditorUis": [
         "Umb.PropertyEditorUi.TextBox"
       ],
@@ -59,7 +59,7 @@
       "type": "dashboard",
       "alias": "BaryoDev.AiAssistant.SettingsDashboard",
       "name": "AI Assistant settings",
-      "element": "/App_Plugins/BaryoDev.AiAssistant/settings-dashboard.js",
+      "element": "/App_Plugins/BaryoDev.AiAssistant/settings-dashboard.js?v=0.1.1",
       "weight": -10,
       "meta": {
         "label": "AI Assistant",
@@ -76,7 +76,7 @@
       "type": "dashboard",
       "alias": "BaryoDev.AiAssistant.BulkDashboard",
       "name": "AI Assistant bulk review",
-      "element": "/App_Plugins/BaryoDev.AiAssistant/bulk-dashboard.js",
+      "element": "/App_Plugins/BaryoDev.AiAssistant/bulk-dashboard.js?v=0.1.1",
       "weight": -10,
       "meta": {
         "label": "AI Assistant",

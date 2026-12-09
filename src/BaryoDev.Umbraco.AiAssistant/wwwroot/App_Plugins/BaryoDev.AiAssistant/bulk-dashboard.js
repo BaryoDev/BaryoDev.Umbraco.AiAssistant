@@ -1,4 +1,32 @@
-import { Base, call, esc, STYLE } from "./common.js";
+import { Base, call, esc } from "./common.js";
+
+const BASE = "/App_Plugins/BaryoDev.AiAssistant";
+const V = new URL(import.meta.url).search;
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134 32" role="img" aria-label="baryo.dev"><rect x="0" y="0" width="32" height="32" rx="8" fill="#0b7a55"/><path d="M9 8v16h7a5 5 0 0 0 0-10h-3" fill="none" stroke="#fbf7ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="2.4" fill="#ffcd3c"/><text x="40" y="22" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="18" font-weight="700" fill="currentColor">baryo.dev</text></svg>`;
+
+// A uui-tag. The default color is the quiet secondary look, the others are solid.
+function tag(color, text) {
+  return color === "default"
+    ? `<uui-tag look="secondary">${text}</uui-tag>`
+    : `<uui-tag look="primary" color="${color}">${text}</uui-tag>`;
+}
+
+const FACTS_COLOR = { Passed: "positive", Failed: "danger", NotApplicable: "default" };
+
+// uui-select reuses option elements and only writes the native value when it changes,
+// so the native select is synced after render. Setting .value keeps it readable at once.
+function setOptions(select, list, want = "") {
+  const pick = list.some((o) => o.value === want) ? want : "";
+  select.placeholder = list.find((o) => o.value === "")?.name ?? "";
+  select.options = list.map((o) => ({ ...o, selected: o.value === pick }));
+  select.value = pick;
+  select.updateComplete.then(() => {
+    const native = select.shadowRoot?.querySelector("#native");
+    if (!native) return;
+    const i = [...native.options].findIndex((o, n) => n > 0 && o.value === pick);
+    if (i > 0) native.selectedIndex = i;
+  });
+}
 
 const KINDS = [
   ["Polish", "Polish the wording"],
@@ -51,8 +79,7 @@ class AiAssistantBulkDashboard extends Base {
     return {
       kind,
       nodeId: picked.trim() || null,
-      includeDescendants: this.querySelector("#ai-desc").checked,
-      documentType: type.trim() || null,
+      includeDescendants: this.querySelector("#ai-desc").checked,      documentType: type.trim() || null,
       culture: this.querySelector("#ai-culture")?.value.trim() || null,
       overwrite: this.querySelector("#ai-overwrite")?.checked ?? false,
       confirm,
@@ -105,79 +132,79 @@ class AiAssistantBulkDashboard extends Base {
   #setup() {
     const hasDocPicker = customElements.get("umb-input-document") && customElements.get("umb-input-document-type");
     return `
-      <div class="ai-box">
-        <h3>New bulk run</h3>
-        <div class="ai-row"><label>Job</label>
-          <select id="ai-kind">${KINDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>
+      <uui-box headline="New bulk run">
+        <div class="ai-row"><label for="ai-kind">Job</label>
+          <uui-select id="ai-kind" label="Job"></uui-select></div>
         <div class="ai-row"><label>Content node</label>
-          ${hasDocPicker ? `<umb-input-document id="ai-node" max="1"></umb-input-document>` : `<input id="ai-node" placeholder="Node key (GUID)">`}
-          <label><input type="checkbox" id="ai-desc" checked style="min-width:0"> Include everything below it</label></div>
+          ${hasDocPicker ? `<umb-input-document id="ai-node" max="1"></umb-input-document>` : `<uui-input id="ai-node" label="Content node" placeholder="Node key (GUID)"></uui-input>`}
+          <uui-checkbox id="ai-desc" label="Include everything below it" checked>Include everything below it</uui-checkbox></div>
         <div class="ai-row"><label>Media item or folder (alt text)</label>
-          ${customElements.get("umb-input-media") ? `<umb-input-media id="ai-media" max="1"></umb-input-media>` : `<input id="ai-media" placeholder="Media key (GUID)">`}
+          ${customElements.get("umb-input-media") ? `<umb-input-media id="ai-media" max="1"></umb-input-media>` : `<uui-input id="ai-media" label="Media item or folder (alt text)" placeholder="Media key (GUID)"></uui-input>`}
           <div class="ai-note">Alt text runs use this field. Leave it empty and the document type field to scan every Image item.</div></div>
         <div class="ai-row"><label>Or document type</label>
-          ${hasDocPicker ? `<umb-input-document-type id="ai-type" max="1"></umb-input-document-type>` : `<input id="ai-type" placeholder="Alias or key">`}</div>
-        <div class="ai-row"><label>Language</label><input id="ai-culture" placeholder="for example fil-PH"><div class="ai-note">Translate: the language to translate into. Other jobs: leave empty for every language, or enter one to limit the run to it.</div></div>
-        <div class="ai-row"><label></label><label><input type="checkbox" id="ai-overwrite" style="min-width:0"> Replace text that already exists</label></div>
+          ${hasDocPicker ? `<umb-input-document-type id="ai-type" max="1"></umb-input-document-type>` : `<uui-input id="ai-type" label="Or document type" placeholder="Alias or key"></uui-input>`}</div>
+        <div class="ai-row"><label for="ai-culture">Language</label><uui-input id="ai-culture" label="Language" placeholder="for example fil-PH"></uui-input><div class="ai-note">Translate: the language to translate into. Other jobs: leave empty for every language, or enter one to limit the run to it.</div></div>
+        <div class="ai-row"><uui-checkbox id="ai-overwrite" label="Replace text that already exists">Replace text that already exists</uui-checkbox></div>
         <div class="ai-row">
-          <button class="ai-btn" id="ai-estimate">Estimate cost</button>
-          <button class="ai-btn primary" id="ai-start" disabled>Start</button>
+          <uui-button look="secondary" id="ai-estimate" label="Estimate cost">Estimate cost</uui-button>
+          <uui-button look="primary" color="positive" id="ai-start" label="Start" disabled>Start</uui-button>
         </div>
         <div id="ai-est"></div>
-      </div>`;
+      </uui-box>`;
   }
 
   #estimateText() {
     const e = this.#estimate;
     const cost = e.estimatedCost == null ? "unknown (no price is set)" : `${e.estimatedCost.toFixed(2)} USD`;
-    return `<div class="ai-msg">${e.items} items on ${e.nodes} nodes${e.skipped ? `, ${e.skipped} skipped` : ""}${e.noAccess ? `, ${e.noAccess} left out because you cannot edit them` : ""}${e.truncated ? ", list cut at the limit" : ""}.
+    return `<div class="ai-msg" role="status">${e.items} items on ${e.nodes} nodes${e.skipped ? `, ${e.skipped} skipped` : ""}${e.noAccess ? `, ${e.noAccess} left out because you cannot edit them` : ""}${e.truncated ? ", list cut at the limit" : ""}.
       About ${e.inputTokens.toLocaleString()} input and ${e.outputTokens.toLocaleString()} output tokens. Estimated cost ${cost}. This is an estimate.
       ${e.fitsCap ? "" : `<br><strong>${esc(e.capMessage)}</strong>`}</div>`;
   }
 
   #queue() {
     const j = this.#job;
-    if (!j) return `<div class="ai-box"><h3>Results</h3><div class="ai-note">No runs yet.</div></div>`;
+    if (!j) return `<uui-box headline="Results"><div class="ai-note">No runs yet.</div></uui-box>`;
     const active = j.state === "Running" || j.state === "Stopped";
     const rows = j.items.map((i) => {
       const facts = { Passed: "Passed", Failed: "Failed", NotApplicable: "Not checked", Pending: "" }[i.facts];
       const fields = i.fields.map((f) => `<div><strong>${esc(f.alias)}</strong>
         <div class="ai-cols"><div class="ai-orig">${esc(f.sourceText ?? f.original)}</div><div class="ai-sug">${f.suggestion == null ? "" : esc(f.edited ?? f.suggestion)}</div></div></div>`).join("");
       const buttons = i.state === "Ready"
-        ? `<button class="ai-btn" data-a="accept" data-i="${i.id}">Accept</button>
-           ${i.fields.map((f) => `<button class="ai-btn" data-a="edit" data-i="${i.id}" data-f="${esc(f.alias)}">${i.fields.length > 1 ? `Edit ${esc(f.alias)}` : "Edit"}</button>`).join("")}
-           <button class="ai-btn" data-a="reject" data-i="${i.id}">Reject</button>`
-        : i.state === "Accepted" && !i.published && j.kind !== "Alt" ? `<button class="ai-btn" data-a="publish" data-i="${i.id}">Publish</button>` : "";
-      return `<tr><td>${esc(i.name)}<div class="ai-note">${esc(i.state)}${i.published ? ", published" : ""}${i.reason ? `: ${esc(i.reason)}` : ""}</div></td>
-        <td>${fields}</td>
-        <td>${facts ? `Facts: ${facts}` : ""}${i.missing.length ? `<div class="ai-note">Missing: ${esc(i.missing.join(", "))}</div>` : ""}${i.notes?.length ? `<div class="ai-note">Length: ${esc(i.notes.join("; "))}</div>` : ""}</td>
-        <td>${buttons}</td></tr>`;
+        ? `<uui-button look="secondary" data-a="accept" data-i="${i.id}" label="Accept">Accept</uui-button>
+           ${i.fields.map((f) => { const t = i.fields.length > 1 ? `Edit ${esc(f.alias)}` : "Edit"; return `<uui-button look="secondary" data-a="edit" data-i="${i.id}" data-f="${esc(f.alias)}" label="${t}">${t}</uui-button>`; }).join("")}
+           <uui-button look="secondary" data-a="reject" data-i="${i.id}" label="Reject">Reject</uui-button>`
+        : i.state === "Accepted" && !i.published && j.kind !== "Alt" ? `<uui-button look="secondary" data-a="publish" data-i="${i.id}" label="Publish">Publish</uui-button>` : "";
+      return `<uui-table-row><uui-table-cell>${esc(i.name)}<div class="ai-note">${esc(i.state)}${i.published ? ", published" : ""}${i.reason ? `: ${esc(i.reason)}` : ""}</div></uui-table-cell>
+        <uui-table-cell>${fields}</uui-table-cell>
+        <uui-table-cell>${facts ? tag(FACTS_COLOR[i.facts] ?? "default", `Facts: ${facts}`) : ""}${i.missing.length ? `<div class="ai-note">Missing: ${esc(i.missing.join(", "))}</div>` : ""}${i.notes?.length ? `<div class="ai-note">Length: ${esc(i.notes.join("; "))}</div>` : ""}</uui-table-cell>
+        <uui-table-cell><div class="ai-actions">${buttons}</div></uui-table-cell></uui-table-row>`;
     }).join("");
-    return `<div class="ai-box">
-      <h3>${esc(j.kind)} run: ${esc(j.state)}</h3>
-      ${j.message ? `<div class="ai-warn">${esc(j.message)}</div>` : ""}
+    return `<uui-box headline="${esc(`${j.kind} run: ${j.state}`)}">
+      ${j.message ? `<div class="ai-msg ai-msg--warning" role="status">${esc(j.message)}</div>` : ""}
       <div class="ai-row">
-        ${active ? `<button class="ai-btn" id="ai-cancel">Cancel run</button>` : ""}
-        ${j.state === "Stopped" ? `<button class="ai-btn" id="ai-resume">Resume</button>` : ""}
-        <button class="ai-btn primary" id="ai-acceptall" ${j.items.some((i) => i.state === "Ready") ? "" : "disabled"}>Accept all that passed the facts check</button>
+        ${active ? `<uui-button look="secondary" id="ai-cancel" label="Cancel run">Cancel run</uui-button>` : ""}
+        ${j.state === "Stopped" ? `<uui-button look="secondary" id="ai-resume" label="Resume">Resume</uui-button>` : ""}
+        <uui-button look="primary" color="positive" id="ai-acceptall" label="Accept all that passed the facts check" ${j.items.some((i) => i.state === "Ready") ? "" : "disabled"}>Accept all that passed the facts check</uui-button>
       </div>
       <div class="ai-note">Accepting saves a draft. Publishing is a separate step. Suggestions that failed the facts check are never accepted in bulk.</div>
-      <table class="ai-table"><thead><tr><th>Item</th><th>Original and suggestion</th><th>Facts check</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    </div>`;
+      <div class="ai-scroll"><uui-table><uui-table-head><uui-table-head-cell>Item</uui-table-head-cell><uui-table-head-cell>Original and suggestion</uui-table-head-cell><uui-table-head-cell>Facts check</uui-table-head-cell><uui-table-head-cell></uui-table-head-cell></uui-table-head>${rows}</uui-table></div>
+    </uui-box>`;
   }
 
   // The form is built once so a re-render never empties it before it is read.
   #render() {
     if (!this.querySelector("#ai-setup")) {
-      this.innerHTML = `${STYLE}<style>.ai-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ai-orig,.ai-sug{white-space:pre-wrap;padding:6px;border:1px solid #ddd;max-height:200px;overflow:auto}.ai-sug{background:#f4f9f4}</style>
-        <div class="ai-wrap"><div id="ai-top"></div><div id="ai-setup">${this.#setup()}</div><div id="ai-queue"></div></div>`;
+      this.innerHTML = `
+        <link rel="stylesheet" href="${BASE}/dashboard.css${V}">
+        <div class="ai-wrap"><div class="ai-head">${LOGO}<h1 class="ai-title">AI Assistant</h1></div><div id="ai-top"></div><div id="ai-setup">${this.#setup()}</div><div id="ai-queue"></div></div>`;
+      setOptions(this.querySelector("#ai-kind"), KINDS.map(([value, name]) => ({ name, value })), "Polish");
       this.querySelector("#ai-estimate").onclick = () => this.#doEstimate();
       this.querySelector("#ai-start").onclick = () => this.#doStart();
     }
     this.querySelector("#ai-top").innerHTML = `
-        ${this.#error ? `<div class="ai-err">${esc(this.#error)}</div>` : ""}
-        ${this.#message ? `<div class="ai-msg">${esc(this.#message)}</div>` : ""}
-        ${this.#configured ? "" : `<div class="ai-warn">Add an API key in Settings.</div>`}`;
+        ${this.#error ? `<div class="ai-msg ai-msg--danger" role="alert">${esc(this.#error)}</div>` : ""}
+        ${this.#message ? `<div class="ai-msg ai-msg--positive" role="status">${esc(this.#message)}</div>` : ""}
+        ${this.#configured ? "" : `<div class="ai-msg ai-msg--warning" role="status">Add an API key in Settings.</div>`}`;
     this.querySelector("#ai-estimate").disabled = this.#busy;
     const e = this.#estimate;
     this.querySelector("#ai-start").disabled = this.#busy || !e || !e.items || !e.fitsCap;
@@ -187,7 +214,7 @@ class AiAssistantBulkDashboard extends Base {
     on("#ai-cancel", () => confirm("Cancel this run? Items already done stay in the list.") && this.#item("cancel"));
     on("#ai-resume", () => this.#item("resume").then(() => this.#refresh()));
     on("#ai-acceptall", () => confirm("Accept every ready suggestion that passed the facts check? Each is saved as a draft.") && this.#item("accept-all"));
-    for (const b of this.querySelectorAll("button[data-a]")) {
+    for (const b of this.querySelectorAll("uui-button[data-a]")) {
       const item = this.#job.items.find((i) => i.id === b.dataset.i);
       b.onclick = () => {
         if (b.dataset.a === "edit") return this.#edit(item, item.fields.find((f) => f.alias === b.dataset.f) ?? item.fields[0]);
