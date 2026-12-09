@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - The settings and bulk dashboards use Umbraco's own UI elements and follow the backoffice theme, including dark and high contrast.
 - Every bulk job endpoint (read, cancel, edit, reject, accept, publish) returns only the items for nodes the user can browse. The job list hides jobs the user did not start unless they can browse one of its nodes.
